@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SparkTrace - Adaptive Knowledge Tracing Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Client Logic -->
+  <script src="app.js" defer></script>
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glass-bg"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">⚡</div>
+        <div class="brand-text">
+          <h1>SparkTrace</h1>
+          <p>Adaptive Knowledge Tracing & Recommendation System</p>
+        </div>
+      </div>
+
+      <!-- Network and Student Select Controls -->
+      <div class="controls-panel">
+        <!-- Student Selection -->
+        <div class="control-group">
+          <label for="student-select">Student Profile</label>
+          <select id="student-select">
+            <option value="fast_learner_heetg">Fast Learner (heetg)</option>
+            <option value="struggler_heetg">Struggler (heetg)</option>
+            <option value="guesser_heetg">Guesser (heetg)</option>
+            <option value="careless_slipper_heetg">Careless Slipper (heetg)</option>
+          </select>
+        </div>
+
+        <!-- Network Simulator -->
+        <div class="control-group">
+          <label for="network-select">Network Mode</label>
+          <select id="network-select">
+            <option value="online">Online (Fully Connected)</option>
+            <option value="offline">Offline (Queued Offline)</option>
+            <option value="flaky">Flaky (50% Drops + 1s Latency)</option>
+          </select>
+        </div>
+
+        <!-- Connection Status Display -->
+        <div class="network-status" id="network-indicator">
+          <span class="status-dot online"></span>
+          <span class="status-text">Online</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="app-grid">
+
+      <!-- Left Column: Metrics & Skill Cards -->
+      <section class="left-pane">
+        <!-- Student Statistics Cards -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <h3>Mastered Skills</h3>
+            <p id="stat-mastered">0 / 4</p>
+            <span class="metric-subtitle">P(L) &ge; 80%</span>
+          </div>
+          <div class="metric-card">
+            <h3>Practice Attempts</h3>
+            <p id="stat-attempts">0</p>
+            <span class="metric-subtitle">All skill responses</span>
+          </div>
+          <div class="metric-card">
+            <h3>Avg Response Time</h3>
+            <p id="stat-avg-time">0.0s</p>
+            <span class="metric-subtitle">Speed & accuracy balance</span>
+          </div>
+        </div>
+
+        <!-- Skill Mastery Cards Container -->
+        <div class="skills-section">
+          <div class="section-header">
+            <h2>Skill Mastery Estimates (RT-BKT)</h2>
+            <button id="reset-db-btn" class="secondary-btn">Reset Database</button>
+          </div>
+          <div class="skills-grid" id="skills-container">
+            <!-- Dynamically populated skill cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Graphs & Interactive Simulation -->
+      <section class="right-pane">
+        <!-- Interactive Simulator Panel -->
+        <div class="card simulator-card">
+          <div class="card-header">
+            <h2>Interactive Student Practice Simulator</h2>
+            <span class="simulator-badge" id="sim-skill-badge">Addition</span>
+          </div>
+          
+          <div class="simulator-body">
+            <!-- Question Box -->
+            <div class="question-box">
+              <div class="question-header">
+                <span class="q-difficulty" id="q-difficulty-level">Medium</span>
+                <span class="q-id" id="q-skill-id">addition_2d</span>
+              </div>
+              <p class="question-text" id="q-text">What is 43 + 28?</p>
+              
+              <!-- Option Buttons -->
+              <div class="options-grid" id="options-container">
+                <!-- Populated via script -->
+              </div>
+            </div>
+
+            <!-- Simulation Parameters -->
+            <div class="sim-settings">
+              <div class="sim-control">
+                <div class="slider-header">
+                  <label for="rt-slider">Simulated Response Time: <span id="rt-val">5.0</span>s</label>
+                  <div class="presets">
+                    <span class="preset-tag" data-ms="800">Guess (0.8s)</span>
+                    <span class="preset-tag active" data-ms="5000">Normal (5s)</span>
+                    <span class="preset-tag" data-ms="25000">Thoughtful (25s)</span>
+                  </div>
+                </div>
+                <input type="range" id="rt-slider" min="500" max="30000" step="500" value="5000">
+              </div>
+
+              <div class="submission-actions">
+                <button id="submit-correct-btn" class="primary-btn correct">Submit Correct Answer</button>
+                <button id="submit-incorrect-btn" class="primary-btn incorrect">Submit Incorrect Answer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync Queue Log Panel -->
+        <div class="card queue-card">
+          <div class="card-header">
+            <h2>Offline Sync Queue</h2>
+            <div class="queue-header-actions">
+              <span class="badge" id="queue-count-badge">0 pending</span>
+              <button id="sync-now-btn" class="primary-btn compact" disabled>Sync Queue</button>
+            </div>
+          </div>
+          <div class="queue-body">
+            <div class="queue-list" id="queue-list-container">
+              <div class="empty-state">No pending offline responses. Ready to queue.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Chart -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <h2>Mastery Progression Curve (Chronological)</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="progressChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+</body>
+</html>
